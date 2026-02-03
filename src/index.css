@@ -25,7 +25,11 @@ a:hover {
 body {
   margin: 0;
   display: flex;
-  place-items: center;
+  /* stack sections vertically and center horizontally */
+  flex-direction: column;
+  align-items: center;
+  /* keep content near the top, but page will still fill viewport */
+  justify-content: flex-start;
   min-width: 320px;
   min-height: 100vh;
 }
