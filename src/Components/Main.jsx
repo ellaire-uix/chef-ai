@@ -1,39 +1,47 @@
-import React from "react";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { useState } from "react";
+import IngredientList from "./IngredientList";
+import Recipe from "./Recipe";
+import "./styles/Main.css";
 
-function Main() {
-  const ingredients = [];
-  function handleSubmit(event) {
-    event.preventDefault();
-    console.log("form submitted");
-    const formData = new FormData(event.currentTarget);
-    const newIngredient = formData.get("ingredient");
-    console.log(newIngredient);
-    ingredients.push(...ingredients, newIngredient);
-    console.log(ingredients);
+export default function Main() {
+  const [ingredients, setIngredients] = useState([]);
+  const [recipe, setRecipe] = useState();
+
+  async function getRecipe() {
+    const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY);
+
+    const model = genAI.getGenerativeModel({
+      model: "gemini-2.5-flash",
+      systemInstruction: `
+You are an assistant that suggests recipes based on ingredients provided.
+Return clean HTML only.
+Use:
+- <h2> for section headings
+- <strong> for emphasis
+- <ul> and <li> for lists
+Do NOT use markdown symbols like ## or **.
+`,
+    });
+
+    const prompt = `I have: ${ingredients.join(", ")}`;
+
+    const result = await model.generateContent(prompt);
+    setRecipe(result.response.text());
   }
+
   return (
-    <div>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          name="ingredient"
-          placeholder="Enter the ingredient"
-        />
-        <button
-          onClick={function () {
-            console.log("button was clicked");
-          }}
-        >
-          Add Ingredient
-        </button>
-        <ul>
-          {ingredients.map((ingredient, index) => (
-            <li key={index}>{ingredient}</li>
-          ))}
-        </ul>
-      </form>
+    <div className="main-container">
+      <IngredientList
+        ingredients={ingredients}
+        setIngredients={setIngredients}
+      />
+
+      <button onClick={getRecipe} disabled={!ingredients.length}>
+        Get Recipe
+      </button>
+
+      <Recipe recipe={recipe} />
     </div>
   );
 }
-
-export default Main;

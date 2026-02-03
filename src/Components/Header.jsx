@@ -1,11 +1,13 @@
 import { ChefHat } from "lucide-react";
 import React from "react";
+import "./styles/Header.css";
 
 function Header() {
   return (
-    <div>
+    <div className="header-container">
       <ChefHat />
-      <h2> chefAI</h2>
+
+      <h2>chefAI</h2>
     </div>
   );
 }
